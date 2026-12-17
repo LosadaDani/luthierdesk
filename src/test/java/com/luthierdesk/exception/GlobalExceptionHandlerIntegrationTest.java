@@ -1,6 +1,5 @@
 package com.luthierdesk.exception;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -19,8 +18,7 @@ class GlobalExceptionHandlerIntegrationTest {
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("ResourceNotFoundException devuelve 404 con el mensaje de la excepción")
-    void notFoundReturns404() throws Exception {
+    void resourceNotFoundException_returns404WithMessage() throws Exception {
         mockMvc.perform(get("/test-exceptions/not-found"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
@@ -31,8 +29,7 @@ class GlobalExceptionHandlerIntegrationTest {
     }
 
     @Test
-    @DisplayName("ResourceAlreadyExistsException devuelve 409 con el mensaje de la excepción")
-    void alreadyExistsReturns409() throws Exception {
+    void resourceAlreadyExistsException_returns409WithMessage() throws Exception {
         mockMvc.perform(get("/test-exceptions/already-exists"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
@@ -43,8 +40,7 @@ class GlobalExceptionHandlerIntegrationTest {
     }
 
     @Test
-    @DisplayName("DataIntegrityViolationException devuelve 409 con el mensaje genérico")
-    void dataIntegrityReturns409() throws Exception{
+    void dataIntegrityViolationException_returns409WithGenericMessage() throws Exception{
         mockMvc.perform(get("/test-exceptions/data-integrity"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.status").value(409))
@@ -55,8 +51,7 @@ class GlobalExceptionHandlerIntegrationTest {
     }
 
     @Test
-    @DisplayName("RuntimeException devuelve 500 con el mensaje genérico")
-    void unexpectedReturns500() throws Exception{
+    void runtimeException_returns500WithGenericMessage() throws Exception{
         mockMvc.perform(get("/test-exceptions/unexpected"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.status").value(500))

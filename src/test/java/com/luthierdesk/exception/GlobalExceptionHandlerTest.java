@@ -2,7 +2,6 @@ package com.luthierdesk.exception;
 
 import com.luthierdesk.model.dto.ErrorResponseDTO;
 import jakarta.servlet.http.HttpServletRequest;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -23,8 +22,7 @@ class GlobalExceptionHandlerTest {
     private final GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler();
 
     @Test
-    @DisplayName("ResourceNotFoundException devuelve 404 con el mensaje de la excepción")
-    void handleResourceNotFoundException_return404() {
+    void handleResourceNotFoundException_returns404WithMessage() {
         //Arranque: preparamos los datos
         when(request.getRequestURI()).thenReturn("/api/usuarios/5");
         ResourceNotFoundException exception = new ResourceNotFoundException("Usuario con identificador 5 no encontrado.");
@@ -41,8 +39,7 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("ResourceAlreadyExistsException devuelve 409 con el mensaje de la excepción")
-    void handleResourceAlreadyExistsException_return409() {
+    void handleResourceAlreadyExistsException_returns409WithMessage() {
         //Arranque: preparamos los datos
         when(request.getRequestURI()).thenReturn("/api/usuarios");
         ResourceAlreadyExistsException exception = new ResourceAlreadyExistsException("Usuario ya existe.");
@@ -59,8 +56,7 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("DataIntegrityViolationException devuelve 409 con un mensaje genérico")
-    void handleDataIntegrityViolationException_return409() {
+    void handleDataIntegrityViolationException_returns409WithGenericMessage() {
         //Arranque: preparamos los datos
         when(request.getRequestURI()).thenReturn("/api/usuarios");
         DataIntegrityViolationException exception = new DataIntegrityViolationException("error SQL interno.");
@@ -77,8 +73,7 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("Exception devuelve 500 con un mensaje genérico")
-    void handleException_return500() {
+    void handleException_returns500WithGenericMessage() {
         //Arranque: preparamos los datos
         when(request.getRequestURI()).thenReturn("/api/usuarios");
         RuntimeException exception = new RuntimeException("error interno.");
