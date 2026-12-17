@@ -8,7 +8,7 @@
 
 LuthierDesk es una aplicación desarrollada con **Java** y **Spring Boot** para organizar un taller de lutheria: desde el catálogo de tareas con sus precios hasta la factura final, pasando por clientes, instrumentos, presupuestos, hojas de taller y la planificación del trabajo (qué cliente es el siguiente y cuánto tiempo de espera hay).
 
-Es un **proyecto de práctica**: sirve para reforzar Spring Boot repitiendo lo aprendido sobre un dominio con reglas de negocio reales. No está pensado para desplegarse ni para usarse como producto.
+Es un proyecto personal para profundizar en Spring Boot, con un dominio (un taller) lo bastante real como para tener reglas de negocio con sentido. La v1 no incluye despliegue.
 
 ---
 
@@ -20,7 +20,9 @@ El proyecto está en el **Sprint 1**: base del proyecto y seguridad de la API (u
 
 ### Implementado hasta ahora
 
-- Esqueleto del proyecto: `pom.xml`, Maven wrapper y estructura inicial.
+- Esqueleto del proyecto: `pom.xml`, Maven wrapper, perfiles `dev` y `test` y estructura inicial.
+- Manejo global de errores con un formato de respuesta único, y sus tests unitarios y de integración.
+- Documentación del proyecto en [`docs/`](docs/).
 
 ### Alcance de la v1
 
@@ -65,7 +67,18 @@ Database
 
 Además utiliza DTO, Mapper manual, Entity y excepciones personalizadas.
 
-Hay dos cadenas de seguridad: JWT sin estado para `/api/**` y formulario de login con sesión para las pantallas Thymeleaf.
+La seguridad tendrá dos cadenas: JWT sin estado para `/api/**` y formulario de login con sesión para las pantallas Thymeleaf.
+
+---
+
+## Documentación
+
+La documentación del proyecto está en [`docs/`](docs/):
+
+- [`PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md): objetivo, alcance, tecnologías, Epics y sprints.
+- [`ARCHITECTURE_DECISIONS.md`](docs/ARCHITECTURE_DECISIONS.md): reglas de arquitectura y de construcción del código.
+- [`DEVELOPMENT_GUIDE.md`](docs/DEVELOPMENT_GUIDE.md): capas, flujo de trabajo, pruebas, ramas y commits.
+- [`DOMAIN_RULES.md`](docs/DOMAIN_RULES.md): índice de las reglas de negocio.
 
 ---
 
