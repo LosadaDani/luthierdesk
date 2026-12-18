@@ -15,7 +15,7 @@ Las decisiones de proceso (flujo de trabajo, commits, pruebas) están en `DEVELO
 | ADR-007 | `LAZY` explícito en las relaciones |
 | ADR-008 | `@Transactional` solo en operaciones con varias escrituras |
 | ADR-009 | Simplicidad sobre complejidad |
- 
+
 ---
 
 ## ADR-001 — DTO separados de las entidades
@@ -27,7 +27,7 @@ La API no expone entidades JPA. Se usan DTO independientes de tres tipos: `XRequ
 ### Motivo
 
 Controlar qué datos entran y salen de la API y desacoplar su contrato del modelo de persistencia.
- 
+
 ---
 
 ## ADR-002 — Mapper manual
@@ -39,7 +39,7 @@ La conversión entre entidad y DTO se escribe a mano en una clase `XMapper` anot
 ### Motivo
 
 Entender y controlar la transformación completa. Sin acceso a repositorios, el mapper es una conversión pura: obtener las entidades relacionadas es responsabilidad del Service.
- 
+
 ---
 
 ## ADR-003 — Sin Lombok
@@ -51,7 +51,7 @@ No se usa Lombok. Los constructores, getters y setters se escriben a mano.
 ### Motivo
 
 Mantener el código explícito y entender qué genera la herramienta, sin dependencias que oculten código.
- 
+
 ---
 
 ## ADR-004 — Validación en el `RequestDTO`
@@ -60,14 +60,14 @@ Mantener el código explícito y entender qué genera la herramienta, sin depend
 
 Las validaciones de entrada se declaran con Bean Validation en el `RequestDTO`. El Controller recibe el cuerpo con `@Valid`, y también su interfaz de documentación (`XControllerDocs`).
 
-Cada restricción lleva un `message` propio en castellano: frase completa, con mayúscula inicial y punto final, que nombra el dato afectado. Por ejemplo: `@NotBlank(message = "El nombre de usuario es obligatorio.")`.
+Cada restricción lleva un `message` propio en castellano: frase completa, con mayúscula inicial y punto final, que nombra el dato afectado. Por ejemplo: `@NotBlank(message = "El correo electrónico es obligatorio.")`.
 
 ### Motivo
 
 Mantener la validación de la entrada en el contrato de la API, junto a los datos que recibe, y no en el modelo de persistencia.
 
 El texto por defecto de Bean Validation es genérico (por ejemplo, `must not be blank`): no dice qué dato falla y no tiene por qué estar en castellano. Con mensaje propio, la respuesta de error lo indica.
- 
+
 ---
 
 ## ADR-005 — Inyección por constructor
@@ -79,7 +79,7 @@ Todas las dependencias se inyectan por constructor, no por campo.
 ### Motivo
 
 Favorece la inmutabilidad, permite construir las clases sin Spring en las pruebas y es la forma que recomienda Spring.
- 
+
 ---
 
 ## ADR-006 — Manejo de errores
@@ -137,7 +137,7 @@ Toda relación declara `fetch = FetchType.LAZY` de forma explícita. Aplica desd
 ### Motivo
 
 Garantizar que todas las modificaciones se completan o que, si hay un error, no queda ningún cambio parcial en la base de datos. Una operación con una sola escritura ya es atómica por sí misma, así que no necesita la anotación.
- 
+
 ---
 
 ## ADR-009 — Simplicidad sobre complejidad

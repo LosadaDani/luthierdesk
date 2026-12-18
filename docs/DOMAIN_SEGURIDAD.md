@@ -4,21 +4,24 @@ Reglas de usuarios, roles y autenticación de la API. Este documento cubre el Sp
 
 Lo que figura en **Reglas** está decidido. Lo marcado como **Por decidir** se cierra en la issue indicada.
 
-## Usuario (E1-1)
+## AppUser (E1-1)
 
+* La entidad se llama `AppUser` y su tabla `app_user`. No se llama `Usuario` para no confundirse con `User` de Spring Security, y porque en E9 un cliente tendrá un `AppUser` para acceder a su panel. La tabla no puede llamarse `user`, palabra reservada en varias bases de datos (entre ellas H2).
 * Campos: `id`, `email`, `password` (hash BCrypt) y `role`.
 * El `email` es el identificador de login y es único.
-* Cada usuario tiene **un solo rol**: `ADMIN` o `LUTHIER`. El rol `CLIENTE` se añadirá con el acceso de clientes (E9).
+* Cada usuario tiene **un solo rol**, un enum `Role` guardado como texto: `ROLE_ADMIN` o `ROLE_LUTHIER`. El rol `CLIENTE` se añadirá con el acceso de clientes (E9).
+* Las authorities se construyen con el nombre del enum, y los matchers usan `hasRole("ADMIN")` y `hasRole("LUTHIER")`, que añaden el prefijo `ROLE_` por sí solos. Nunca se escribe `hasRole("ROLE_ADMIN")`: Spring Security lo rechaza.
 * No hay campo `enabled` en la v1: la baja de usuarios es posterior a la v1.
-* El usuario no se vincula a ninguna otra entidad.
+* El `AppUser` no se vincula a ninguna otra entidad.
 * La contraseña nunca se guarda en claro ni se devuelve, salvo la contraseña inicial en la respuesta del alta (E1-2).
 
 ## Alta de usuarios (E1-2)
 
-* El alta **solo crea usuarios con rol `LUTHIER`**: el rol no viaja en el `RequestDTO`. El primer `ADMIN` lo crea el `DevDataInitializer` (E0-4).
+* El alta **solo crea usuarios con rol `ROLE_LUTHIER`**: el rol no viaja en el `RequestDTO`. El primer `ROLE_ADMIN` lo crea el `DevDataInitializer` (E0-4).
 * **Validación del correo:** obligatorio, con formato de correo válido y de 254 caracteres como máximo. Los mensajes van en castellano (ADR-004).
 * **Normalización:** el correo se guarda sin espacios al principio ni al final y en minúsculas. La comprobación de existencia y el guardado usan ese mismo valor, así que `Dani@x.com` y `dani@x.com` son el mismo usuario.
 * **Correo ya existente:** `409` con `ResourceAlreadyExistsException` y el mensaje «Ya existe un usuario con el correo electrónico indicado.»
+* **Tests:** el test unitario del Service cubre la comprobación previa del correo (`existsByEmail`). La restricción `unique` de la base de datos solo se ejercita con un test de integración que guarde dos `AppUser` con el mismo correo saltándose el Service (por ejemplo, con `saveAndFlush`), y debe escribirse en esta issue.
 * **Contraseña inicial:** la genera el sistema, de forma aleatoria con una fuente segura (`SecureRandom`) y de al menos 12 caracteres. Se guarda con BCrypt mediante el `PasswordEncoder`.
 * La contraseña inicial se devuelve **una sola vez**, en la respuesta del alta, porque en la v1 no hay envío de correos. Ninguna otra respuesta la incluye.
 * Respuesta de éxito: `201` con el `id`, el `email`, el `role` y la contraseña inicial.

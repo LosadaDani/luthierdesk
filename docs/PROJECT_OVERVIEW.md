@@ -45,7 +45,7 @@ Cliente (ficha) + instrumento ──► Recepción = se crea el EXPEDIENTE (fech
 - **`Presupuesto`** (con líneas): cuelga de un expediente. Un presupuesto rechazado no es un trabajo: el expediente nunca llega a la cola.
 - **`HojaTaller`** (con faenas): el trabajo realizado, con tiempos reales y materiales.
 - **`Factura`** (con líneas): generada desde una hoja cerrada.
-- **`Usuario`** con rol ADMIN o LUTHIER. **No se vincula a ninguna otra entidad** en la v1.
+- **`AppUser`** con rol ADMIN o LUTHIER (en el enum, `ROLE_ADMIN` y `ROLE_LUTHIER`). **No se vincula a ninguna otra entidad** en la v1.
 
 Estados del expediente (a definir en detalle en el sprint de Expedientes): recibido, con presupuesto, pendiente de empezar, en reparación, en espera, listo, entregado, devuelto sin reparar. Entra en la cola al pasar a "pendiente de empezar" (presupuesto aceptado).
 
@@ -92,7 +92,7 @@ Lo que dice "a confirmar" se decide al llegar a su sprint.
 | Documentación de la API | springdoc-openapi 2.8.9 | Decidido |
 | Fechas y horas | `java.time` y un bean `Clock` inyectable (para poder probar las fechas) | Decidido |
 | Frontend | Thymeleaf + `thymeleaf-extras-springsecurity6` (para `sec:authorize` en las plantillas). **Las pantallas se hacen sprint a sprint**, no al final. Claude Code escribe el HTML y el CSS; el desarrollador, los Controllers web | Decidido |
-| Pruebas | **Tests unitarios (Mockito) y de integración (MockMvc + `spring-security-test`), escritos por el desarrollador, después de cada función**; suites Postman (`docs/reviews/*-postman-cases.md`) con Claude Code al cerrar cada Epic | Decidido (método) |
+| Pruebas | **Tests unitarios (Mockito) y de integración (MockMvc + `spring-security-test`), escritos por el desarrollador, después de cada función con lógica de negocio**; suites Postman (`docs/reviews/*-postman-cases.md`) con Claude Code al cerrar cada Epic | Decidido (método) |
 | Maven wrapper | Generado con `mvn wrapper:wrapper` y comprobado desde el primer día | Decidido |
 | Generación de PDF | Una librería de PDF (OpenPDF o HTML→PDF) | A confirmar (después de la v1) |
 | Email | Spring Mail | A confirmar (después de la v1) |
@@ -116,7 +116,7 @@ Como la v1 no se despliega, no hace falta cumplir toda la normativa de facturaci
 
 ## 3. Alcance de la v1, Epics y sprints
 
-> Convención: `E<n>` para Epics, `E<n>-<m>` para issues. **Cada issue incluye su código, sus tests unitarios y de integración y su pantalla Thymeleaf cuando la tenga.** Antes de cada sprint se escribe un documento de dominio corto (`DOMAIN_<tema>.md`, indexado en `DOMAIN_RULES.md`) con las reglas, estados y casos límite. Las issues marcadas *(repaso)* retoman temas ya trabajados; las marcadas *(nuevo)*, temas nuevos.
+> Convención: `E<n>` para Epics, `E<n>-<m>` para issues. **Cada issue incluye su código, sus tests unitarios y de integración (cuando tiene lógica de negocio) y su pantalla Thymeleaf cuando la tenga.** Antes de cada sprint se escribe un documento de dominio corto (`DOMAIN_<tema>.md`, indexado en `DOMAIN_RULES.md`) con las reglas, estados y casos límite. Las issues marcadas *(repaso)* retoman temas ya trabajados; las marcadas *(nuevo)*, temas nuevos.
 
 ### Qué entra en la v1
 El flujo completo de punta a punta, con la parte pesada recortada: base, seguridad, clientes e instrumentos, catálogo con tiempos, expedientes, presupuestos, hoja de taller, cola con planificación y facturación.
@@ -133,7 +133,7 @@ PDF y email (presupuesto y factura), fotos del instrumento, histórico de precio
 - E0-4 `DevDataInitializer` con `@Profile("dev")` y datos de ejemplo del taller (un usuario por rol, contraseñas cifradas)
 
 **E1 — Seguridad (Spring Security)** ✅ ⭐ primer bloque
-- E1-1 *(repaso)* Entidad `Usuario` y roles (ADMIN, LUTHIER)
+- E1-1 *(repaso)* Entidad `AppUser` y roles (ADMIN, LUTHIER)
 - E1-2 *(repaso)* Alta de usuarios (el ADMIN crea luthiers) y hash de contraseñas. La contraseña inicial la genera el sistema, de forma sencilla (la mejora, en la v2); conviene que use una fuente segura y longitud suficiente
 - E1-3 *(repaso)* Login y emisión de JWT con caducidad corta y configurable
 - E1-4 *(repaso)* Filtro de autenticación y `SecurityFilterChain` de la API
@@ -278,7 +278,7 @@ Ninguna está comprometida; sirven de cantera para E10 y para enriquecer los Epi
 |---|---|
 | Entidad central | `Expediente`, creado en la recepción |
 | Roles de la v1 | ADMIN y LUTHIER; el cliente es una ficha sin login |
-| Usuario vinculado a otra entidad | No |
+| `AppUser` vinculado a otra entidad | No |
 | Quién crea los usuarios | El ADMIN crea los luthiers; los luthiers crean clientes |
 | Contraseña inicial | Generada por el sistema, sencilla; mejora en la v2 |
 | Capacidad del calendario | Del taller, con un único luthier en la v1 |
@@ -288,7 +288,7 @@ Ninguna está comprometida; sirven de cantera para E10 y para enriquecer los Epi
 | Perfiles | `dev` y `test` desde el principio |
 | Migraciones | Sin Flyway en la v1 |
 | Frontend | Thymeleaf, sprint a sprint |
-| Tests | Los escribe el desarrollador, tras cada función |
+| Tests | Los escribe el desarrollador, tras cada función con lógica de negocio |
 | Ramas | Una rama por issue, con PR y squash merge a `main` |
 | Prefijo de los métodos de los handlers de excepciones | `handle` |
 
@@ -303,4 +303,3 @@ Ninguna está comprometida; sirven de cantera para E10 y para enriquecer los Epi
 | 6 | Cómo guardar el orden manual de la cola | S8 |
 | 7 | Un expediente por instrumento; varios instrumentos del mismo cliente = varios expedientes (propuesta) | S5 |
 | 8 | Base de datos real, librería de PDF y email | Después de la v1 |
- 
