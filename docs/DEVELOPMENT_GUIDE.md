@@ -58,7 +58,7 @@ Cada funcionalidad sigue este orden:
 13. Actualización de la documentación afectada.
 14. Pull request con `Closes #N`, fusionado en `main` con squash.
 
-Los tests se escriben después de cada función, no se acumulan para el final.
+Los tests se escriben después de cada función con lógica, no se acumulan para el final. Las issues sin lógica de negocio no llevan tests propios (sección 4.0).
 
 Antes de codificar un Epic se escribe su documento de dominio (`DOMAIN_<tema>.md`) y se añade al índice `DOMAIN_RULES.md`.
 
@@ -74,7 +74,7 @@ Una issue está terminada cuando:
 
 * La funcionalidad está implementada y revisada.
 * Swagger está actualizado.
-* Los tests unitarios y de integración de la issue están escritos y en verde, y los de las issues anteriores siguen en verde (`./mvnw test`).
+* Si la issue tiene lógica de negocio, sus tests unitarios y de integración están escritos y en verde. En cualquier caso, los de las issues anteriores siguen en verde (`./mvnw test`).
 * La documentación afectada está actualizada.
 * El PR fusionado lleva `Closes #N` en su descripción.
 * La issue está cerrada y figura como `Done` en el Project.
@@ -84,6 +84,14 @@ Una issue está terminada cuando:
 ## 4. Tests
 
 Los tests usan JUnit 5, Mockito, AssertJ y MockMvc (incluidos en `spring-boot-starter-test`, más `spring-security-test`), sobre H2 en memoria. Se ejecutan con `./mvnw test`.
+
+### 4.0 Qué issues llevan tests
+
+Una issue lleva tests propios cuando introduce **lógica de negocio**: una regla, una condición, un cálculo o una transformación que puede fallar por una rama concreta.
+
+No llevan tests propios las issues sin lógica: entidades, enums y repositorios sin métodos propios. Un test de ese código solo comprobaría que Spring Data guarda y lee. Su mapeo (`@Enumerated`, `unique`, `length`) queda cubierto de dos formas: el contexto de Spring arranca en `./mvnw test` y Hibernate genera el esquema, y los tests de la primera issue que usa esa entidad (por ejemplo, el `409` por correo duplicado en E1-2) ejercitan la restricción real.
+
+Cuando una issue sin lógica deja una restricción cuya prueba corresponde a una issue posterior, se anota en el documento de dominio para no olvidarla.
 
 ### 4.1 Qué se prueba en cada tipo de test
 
@@ -105,7 +113,7 @@ Los casos de prueba salen de las **reglas de dominio**, no de lo que el código 
 
 * Una clase de test por clase probada. `@ExtendWith(MockitoExtension.class)`, sin Spring.
 * `@Mock` para lo que toca el exterior (repositorios, otros Services, `PasswordEncoder`...). Los mappers van como `@Spy` inicializado (`= new XMapper()`).
-* **Nombre del método:** `metodo_condicion_resultado`, por ejemplo `createUser_whenUsernameExists_throwsResourceAlreadyExists`. La condición se omite cuando no la hay (`handleUnexpected_returns500WithFixedMessage`). Los identificadores van en inglés. Los tests no llevan `@DisplayName`: un solo nombre, sin un texto paralelo que pueda quedar desfasado.
+* **Nombre del método:** `metodo_condicion_resultado`, por ejemplo `createUser_whenEmailExists_throwsResourceAlreadyExists`. La condición se omite cuando no la hay (`handleUnexpected_returns500WithFixedMessage`). Los identificadores van en inglés. Los tests no llevan `@DisplayName`: un solo nombre, sin un texto paralelo que pueda quedar desfasado.
 * Estructura Given / When / Then. Cada test crea solo lo que el código bajo prueba lee.
 * `verify(mock, never())` cuando el mock solo se lee; `verifyNoInteractions(mock)` cuando no debe tocarse. Si el **orden de las comprobaciones** importa, el test lo fija.
 * `@ParameterizedTest` cuando una regla afecta a varios valores. El parámetro se usa en el cuerpo del test.

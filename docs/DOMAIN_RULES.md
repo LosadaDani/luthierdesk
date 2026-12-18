@@ -6,10 +6,9 @@ El flujo de negocio central y el modelo de dominio inicial están en `PROJECT_OV
 
 ## Documentos
 
-Aún no hay ninguno. Cada documento nuevo se añade a esta tabla al crearlo:
-
 | Documento | Qué recoge | Cuándo leerlo |
 |---|---|---|
+| [`DOMAIN_SEGURIDAD.md`](DOMAIN_SEGURIDAD.md) | Usuarios, roles, alta de usuarios, login y JWT de la API | Cualquier issue del Epic E1 (seguridad) |
 
 ## Convención
 
